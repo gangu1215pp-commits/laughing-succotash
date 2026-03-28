@@ -1,0 +1,1525 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FitFlow — 운동 루틴 타이머</title>
+<link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --coral: #FF6B6B;
+    --coral-light: #FFECEC;
+    --coral-dark: #E84E4E;
+    --mint: #4ECDC4;
+    --mint-light: #E8FAF9;
+    --green: #6BCB77;
+    --green-light: #EAF8EC;
+    --bg: #FAFAFA;
+    --card: #FFFFFF;
+    --text: #2D2D2D;
+    --text-muted: #888;
+    --text-hint: #BBB;
+    --border: rgba(0,0,0,0.08);
+    --border-strong: rgba(0,0,0,0.14);
+    --rest-bg: #E8FAF9;
+    --rest-accent: #4ECDC4;
+    --shadow: 0 4px 24px rgba(0,0,0,0.07);
+    --shadow-lg: 0 8px 40px rgba(0,0,0,0.12);
+    --r: 16px;
+    --r-sm: 10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Pretendard', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    max-width: 420px;
+    margin: 0 auto;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* ─── NAV ─── */
+  .nav {
+    position: sticky;
+    top: 0;
+    background: rgba(250,250,250,0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 100;
+  }
+  .nav-logo {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+  .nav-logo span { color: var(--coral); }
+  .nav-btn {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border-strong);
+    background: var(--card);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    font-size: 16px;
+    transition: background 0.15s;
+  }
+  .nav-btn:hover { background: var(--coral-light); border-color: var(--coral); }
+
+  /* ─── SCREENS ─── */
+  .screen { display: none; flex-direction: column; min-height: calc(100vh - 65px); padding: 0 0 80px; }
+  .screen.active { display: flex; }
+
+  /* ─── HOME ─── */
+  .home-hero {
+    background: linear-gradient(135deg, var(--coral) 0%, #FF8E8E 100%);
+    padding: 28px 20px 32px;
+    color: white;
+    position: relative;
+    overflow: hidden;
+  }
+  .home-hero::before {
+    content: '';
+    position: absolute;
+    right: -30px; top: -30px;
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+  }
+  .home-hero::after {
+    content: '';
+    position: absolute;
+    right: 40px; top: 60px;
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.08);
+  }
+  .hero-greeting {
+    font-size: 14px;
+    opacity: 0.85;
+    margin-bottom: 4px;
+    font-weight: 500;
+  }
+  .hero-title {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 20px;
+  }
+
+  /* achievement ring */
+  .achievement-ring {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .ring-wrap {
+    position: relative;
+    width: 80px; height: 80px;
+    flex-shrink: 0;
+  }
+  .ring-wrap svg { transform: rotate(-90deg); }
+  .ring-bg { stroke: rgba(255,255,255,0.25); }
+  .ring-fill {
+    stroke: white;
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.8s cubic-bezier(.4,0,.2,1);
+  }
+  .ring-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .ring-num {
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1;
+    color: white;
+  }
+  .ring-sub {
+    font-size: 10px;
+    opacity: 0.75;
+    font-weight: 500;
+    margin-top: 1px;
+  }
+  .achieve-text { color: white; }
+  .achieve-text .big {
+    font-size: 28px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -1px;
+  }
+  .achieve-text .small {
+    font-size: 13px;
+    opacity: 0.8;
+    margin-top: 4px;
+    font-weight: 500;
+  }
+
+  /* week dots */
+  .week-dots {
+    display: flex;
+    gap: 8px;
+    margin-top: 20px;
+    justify-content: center;
+  }
+  .week-dot-wrap { text-align: center; }
+  .week-dot {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.7);
+    margin-bottom: 4px;
+    transition: all 0.2s;
+  }
+  .week-dot.done {
+    background: white;
+    color: var(--coral);
+  }
+  .week-dot.today {
+    background: rgba(255,255,255,0.35);
+    color: white;
+    border: 2px solid white;
+  }
+  .week-dot-day {
+    font-size: 10px;
+    color: rgba(255,255,255,0.6);
+    font-weight: 500;
+  }
+
+  /* section */
+  .section { padding: 20px 20px 0; }
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .section-title {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+  .section-link {
+    font-size: 13px;
+    color: var(--coral);
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    background: none;
+    padding: 0;
+  }
+
+  /* routine card */
+  .routine-card {
+    background: var(--card);
+    border-radius: var(--r);
+    border: 1px solid var(--border);
+    padding: 16px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: var(--shadow);
+  }
+  .routine-card:hover {
+    border-color: var(--coral);
+    box-shadow: 0 4px 20px rgba(255,107,107,0.15);
+    transform: translateY(-1px);
+  }
+  .routine-card-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .routine-name {
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: -0.3px;
+  }
+  .routine-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 8px;
+    border-radius: 20px;
+    background: var(--coral-light);
+    color: var(--coral);
+  }
+  .routine-badge.sample {
+    background: var(--mint-light);
+    color: var(--mint);
+  }
+  .routine-meta {
+    display: flex;
+    gap: 14px;
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 500;
+    margin-bottom: 12px;
+  }
+  .routine-meta span { display: flex; align-items: center; gap: 4px; }
+  .routine-exercises {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .exercise-pill {
+    font-size: 11px;
+    padding: 3px 10px;
+    background: var(--bg);
+    border-radius: 20px;
+    border: 1px solid var(--border-strong);
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+  .routine-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .start-btn {
+    background: var(--coral);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 8px 18px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .start-btn:hover { background: var(--coral-dark); transform: scale(1.02); }
+  .start-btn:active { transform: scale(0.98); }
+  .edit-btn {
+    font-size: 12px;
+    color: var(--text-muted);
+    background: none;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    padding: 6px 12px;
+    cursor: pointer;
+    font-family: inherit;
+    font-weight: 500;
+    transition: all 0.15s;
+  }
+  .edit-btn:hover { border-color: var(--coral); color: var(--coral); }
+
+  /* FAB */
+  .fab {
+    position: fixed;
+    bottom: 24px;
+    right: calc(50% - 210px + 20px);
+    width: 56px; height: 56px;
+    background: var(--coral);
+    color: white;
+    border-radius: 50%;
+    border: none;
+    font-size: 26px;
+    cursor: pointer;
+    box-shadow: 0 6px 24px rgba(255,107,107,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    z-index: 50;
+  }
+  .fab:hover { transform: scale(1.08); background: var(--coral-dark); }
+  .fab:active { transform: scale(0.95); }
+
+  /* empty */
+  .empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-muted);
+  }
+  .empty-icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-title { font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+  .empty-desc { font-size: 13px; line-height: 1.6; }
+
+  /* ─── TIMER SCREEN ─── */
+  #screen-timer {
+    background: var(--bg);
+    padding: 0;
+    min-height: 100vh;
+  }
+  #screen-timer.rest-mode {
+    background: var(--rest-bg);
+  }
+  #screen-timer.rest-mode .timer-phase {
+    color: var(--rest-accent);
+    background: rgba(78,205,196,0.12);
+  }
+
+  .timer-header {
+    padding: 16px 20px 12px;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+  }
+  .timer-routine-name {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+  .timer-progress-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .timer-progress-fill {
+    height: 100%;
+    background: var(--coral);
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+  .timer-step-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-hint);
+    margin-top: 6px;
+    font-weight: 500;
+  }
+
+  .timer-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 28px 20px 20px;
+    flex: 1;
+  }
+  .timer-phase {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--coral);
+    background: var(--coral-light);
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+    transition: all 0.3s;
+  }
+  .timer-exercise-name {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -0.8px;
+    text-align: center;
+    margin-bottom: 8px;
+    transition: opacity 0.3s;
+  }
+  .timer-set-indicator {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 32px;
+  }
+  .set-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--border-strong);
+    transition: all 0.3s;
+  }
+  .set-dot.done { background: var(--coral); }
+  .set-dot.current { background: var(--coral); transform: scale(1.3); }
+
+  /* Big timer ring */
+  .timer-ring-wrap {
+    position: relative;
+    width: 220px; height: 220px;
+    margin-bottom: 32px;
+  }
+  .timer-ring-wrap svg { transform: rotate(-90deg); }
+  .big-ring-bg { stroke: var(--border); }
+  .big-ring-fill {
+    stroke: var(--coral);
+    stroke-linecap: round;
+    transition: stroke-dashoffset 0.9s linear, stroke 0.3s;
+  }
+  .big-ring-fill.rest { stroke: var(--rest-accent); }
+  .timer-ring-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .timer-seconds {
+    font-size: 64px;
+    font-weight: 800;
+    letter-spacing: -3px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .timer-unit { font-size: 14px; color: var(--text-muted); font-weight: 600; margin-top: 2px; }
+
+  .timer-controls {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+  }
+  .ctrl-btn {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border-strong);
+    background: var(--card);
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    font-size: 18px;
+    transition: all 0.15s;
+    box-shadow: var(--shadow);
+  }
+  .ctrl-btn:hover { background: var(--bg); border-color: var(--coral); }
+  .ctrl-btn.primary {
+    width: 68px; height: 68px;
+    background: var(--coral);
+    border-color: var(--coral);
+    font-size: 24px;
+    box-shadow: 0 4px 20px rgba(255,107,107,0.4);
+  }
+  .ctrl-btn.primary:hover { background: var(--coral-dark); }
+
+  .next-exercise-preview {
+    margin-top: 20px;
+    padding: 12px 16px;
+    background: var(--card);
+    border-radius: var(--r-sm);
+    border: 1px solid var(--border);
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .next-label { font-size: 11px; color: var(--text-hint); font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; }
+  .next-name { font-size: 14px; font-weight: 700; }
+
+  /* ─── COMPLETE SCREEN ─── */
+  .complete-body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+    flex: 1;
+    text-align: center;
+  }
+  .complete-emoji {
+    font-size: 72px;
+    margin-bottom: 16px;
+    animation: bounce 0.6s cubic-bezier(.4,0,.2,1) forwards;
+  }
+  @keyframes bounce {
+    0% { transform: scale(0.5); opacity: 0; }
+    60% { transform: scale(1.15); opacity: 1; }
+    100% { transform: scale(1); opacity: 1; }
+  }
+  .complete-title {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    margin-bottom: 6px;
+  }
+  .complete-subtitle {
+    font-size: 15px;
+    color: var(--text-muted);
+    font-weight: 500;
+    margin-bottom: 28px;
+  }
+  .complete-stats {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 32px;
+    width: 100%;
+  }
+  .complete-stat {
+    flex: 1;
+    background: var(--card);
+    border-radius: var(--r);
+    border: 1px solid var(--border);
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .complete-stat-val {
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    color: var(--coral);
+  }
+  .complete-stat-label {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 500;
+    margin-top: 2px;
+  }
+  .complete-achieve {
+    background: var(--green-light);
+    border-radius: var(--r);
+    padding: 14px 20px;
+    width: 100%;
+    margin-bottom: 24px;
+    border: 1px solid rgba(107,203,119,0.3);
+  }
+  .complete-achieve-title { font-size: 14px; font-weight: 700; color: #3a8a43; margin-bottom: 4px; }
+  .complete-achieve-bar {
+    height: 8px;
+    background: rgba(107,203,119,0.2);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .complete-achieve-fill {
+    height: 100%;
+    background: var(--green);
+    border-radius: 4px;
+    transition: width 1s cubic-bezier(.4,0,.2,1) 0.3s;
+  }
+  .complete-btns { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+  .btn-primary {
+    background: var(--coral);
+    color: white;
+    border: none;
+    border-radius: var(--r-sm);
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .btn-primary:hover { background: var(--coral-dark); }
+  .btn-secondary {
+    background: var(--card);
+    color: var(--text-muted);
+    border: 1px solid var(--border-strong);
+    border-radius: var(--r-sm);
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+  }
+  .btn-secondary:hover { border-color: var(--coral); color: var(--coral); }
+
+  /* ─── CREATE SCREEN ─── */
+  .create-header {
+    background: var(--card);
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .back-btn {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border-strong);
+    background: transparent;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer;
+    font-size: 16px;
+    transition: all 0.15s;
+  }
+  .back-btn:hover { background: var(--coral-light); border-color: var(--coral); }
+  .create-title { font-size: 17px; font-weight: 800; letter-spacing: -0.4px; }
+  .create-body { padding: 20px; flex: 1; }
+
+  .field-label {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text-muted);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .field-input {
+    width: 100%;
+    background: var(--card);
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--r-sm);
+    padding: 11px 14px;
+    font-size: 15px;
+    font-family: inherit;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .field-input:focus { border-color: var(--coral); }
+  .field-group { margin-bottom: 20px; }
+
+  .exercises-list { margin-bottom: 16px; }
+  .exercise-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    padding: 14px;
+    margin-bottom: 10px;
+    box-shadow: var(--shadow);
+  }
+  .exercise-item-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .exercise-num {
+    width: 24px; height: 24px;
+    background: var(--coral);
+    color: white;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .exercise-name-input {
+    flex: 1;
+    margin: 0 10px;
+    background: none;
+    border: none;
+    border-bottom: 1.5px solid var(--border);
+    padding: 4px 2px;
+    font-size: 14px;
+    font-family: inherit;
+    font-weight: 600;
+    color: var(--text);
+    outline: none;
+  }
+  .exercise-name-input:focus { border-color: var(--coral); }
+  .delete-exercise-btn {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    border: none;
+    background: #FFF0F0;
+    color: var(--coral);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    transition: all 0.15s;
+  }
+  .delete-exercise-btn:hover { background: var(--coral); color: white; }
+  .exercise-params {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+  }
+  .param-group { text-align: center; }
+  .param-label {
+    font-size: 10px;
+    color: var(--text-hint);
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .param-input {
+    width: 100%;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    text-align: center;
+    font-family: inherit;
+    color: var(--text);
+    outline: none;
+  }
+  .param-input:focus { border-color: var(--coral); background: white; }
+
+  .add-exercise-btn {
+    width: 100%;
+    background: none;
+    border: 2px dashed var(--border-strong);
+    border-radius: var(--r-sm);
+    padding: 14px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-muted);
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .add-exercise-btn:hover { border-color: var(--coral); color: var(--coral); background: var(--coral-light); }
+
+  .save-routine-btn {
+    width: 100%;
+    margin-top: 20px;
+    background: var(--coral);
+    color: white;
+    border: none;
+    border-radius: var(--r-sm);
+    padding: 15px;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.15s;
+    box-shadow: 0 4px 20px rgba(255,107,107,0.4);
+  }
+  .save-routine-btn:hover { background: var(--coral-dark); transform: translateY(-1px); }
+  .save-routine-btn:active { transform: translateY(0); }
+
+  /* ─── TOAST ─── */
+  .toast {
+    position: fixed;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #2D2D2D;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 24px;
+    font-size: 14px;
+    font-weight: 600;
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 999;
+    white-space: nowrap;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* animations */
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .routine-card { animation: fadeSlideIn 0.3s ease forwards; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-logo">Fit<span>Flow</span></div>
+  <button class="nav-btn" id="nav-profile-btn" title="히스토리">📋</button>
+</nav>
+
+<!-- ═══════════════════════════════
+     HOME SCREEN
+═══════════════════════════════ -->
+<div id="screen-home" class="screen active">
+
+  <!-- Hero -->
+  <div class="home-hero">
+    <div class="hero-greeting" id="greeting-text">안녕하세요! 👋</div>
+    <div class="hero-title" id="hero-title-text">오늘도 운동할 준비됐나요?</div>
+    <div class="achievement-ring">
+      <div class="ring-wrap">
+        <svg width="80" height="80" viewBox="0 0 80 80">
+          <circle class="ring-bg" cx="40" cy="40" r="34" stroke-width="7" fill="none"/>
+          <circle class="ring-fill" id="home-ring" cx="40" cy="40" r="34"
+            stroke-width="7" fill="none"
+            stroke-dasharray="213.6"
+            stroke-dashoffset="213.6"/>
+        </svg>
+        <div class="ring-label">
+          <div class="ring-num" id="home-done-count">0</div>
+          <div class="ring-sub">완료</div>
+        </div>
+      </div>
+      <div class="achieve-text">
+        <div class="big" id="home-goal-display">0 / 3</div>
+        <div class="small">오늘의 목표 세션</div>
+      </div>
+    </div>
+    <!-- week dots -->
+    <div class="week-dots" id="week-dots-container"></div>
+  </div>
+
+  <!-- My Routines -->
+  <div class="section">
+    <div class="section-header">
+      <div class="section-title">내 루틴</div>
+      <button class="section-link" onclick="showSampleRoutines()">샘플 루틴 보기</button>
+    </div>
+    <div id="routines-container">
+      <!-- filled by JS -->
+    </div>
+  </div>
+
+  <!-- Sample Routines (hidden by default) -->
+  <div class="section" id="sample-section" style="display:none;">
+    <div class="section-header">
+      <div class="section-title">샘플 루틴</div>
+      <button class="section-link" id="hide-sample-btn" onclick="hideSampleRoutines()">닫기</button>
+    </div>
+    <div id="sample-routines-container"></div>
+  </div>
+
+</div><!-- /home -->
+
+<!-- FAB -->
+<button class="fab" id="fab-btn" title="루틴 추가">+</button>
+
+<!-- ═══════════════════════════════
+     TIMER SCREEN
+═══════════════════════════════ -->
+<div id="screen-timer" class="screen">
+  <div class="timer-header">
+    <div class="timer-routine-name" id="timer-routine-name">루틴 이름</div>
+    <div class="timer-progress-bar">
+      <div class="timer-progress-fill" id="timer-progress-fill" style="width:0%"></div>
+    </div>
+    <div class="timer-step-info">
+      <span id="timer-step-label">1 / 1 단계</span>
+      <span id="timer-total-time">총 0분</span>
+    </div>
+  </div>
+
+  <div class="timer-body">
+    <div class="timer-phase" id="timer-phase">운동</div>
+    <div class="timer-exercise-name" id="timer-exercise-name">준비 중...</div>
+    <div class="timer-set-indicator" id="timer-set-dots"></div>
+
+    <div class="timer-ring-wrap">
+      <svg width="220" height="220" viewBox="0 0 220 220">
+        <circle class="big-ring-bg" cx="110" cy="110" r="96" stroke-width="10" fill="none"/>
+        <circle class="big-ring-fill" id="big-ring" cx="110" cy="110" r="96"
+          stroke-width="10" fill="none"
+          stroke-dasharray="603"
+          stroke-dashoffset="0"/>
+      </svg>
+      <div class="timer-ring-label">
+        <div class="timer-seconds" id="timer-seconds">00</div>
+        <div class="timer-unit" id="timer-unit">초</div>
+      </div>
+    </div>
+
+    <div class="timer-controls">
+      <button class="ctrl-btn" id="timer-prev-btn" title="이전">⏮</button>
+      <button class="ctrl-btn primary" id="timer-playpause-btn" title="일시정지">⏸</button>
+      <button class="ctrl-btn" id="timer-next-btn" title="다음">⏭</button>
+    </div>
+
+    <div class="next-exercise-preview" id="next-preview">
+      <div>
+        <div class="next-label">다음</div>
+        <div class="next-name" id="next-name">-</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     COMPLETE SCREEN
+═══════════════════════════════ -->
+<div id="screen-complete" class="screen">
+  <div class="complete-body">
+    <div class="complete-emoji">🎉</div>
+    <div class="complete-title">운동 완료!</div>
+    <div class="complete-subtitle" id="complete-subtitle">오늘도 정말 잘 했어요 💪</div>
+    <div class="complete-stats">
+      <div class="complete-stat">
+        <div class="complete-stat-val" id="stat-time">0분</div>
+        <div class="complete-stat-label">운동 시간</div>
+      </div>
+      <div class="complete-stat">
+        <div class="complete-stat-val" id="stat-exercises">0개</div>
+        <div class="complete-stat-label">운동 종류</div>
+      </div>
+      <div class="complete-stat">
+        <div class="complete-stat-val" id="stat-sets">0세트</div>
+        <div class="complete-stat-label">총 세트</div>
+      </div>
+    </div>
+    <div class="complete-achieve">
+      <div class="complete-achieve-title" id="achieve-title">오늘 달성도</div>
+      <div class="complete-achieve-bar">
+        <div class="complete-achieve-fill" id="complete-achieve-fill" style="width:0%"></div>
+      </div>
+    </div>
+    <div class="complete-btns">
+      <button class="btn-primary" onclick="goHome()">홈으로 돌아가기</button>
+      <button class="btn-secondary" id="replay-btn">같은 루틴 다시하기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     CREATE SCREEN
+═══════════════════════════════ -->
+<div id="screen-create" class="screen">
+  <div class="create-header">
+    <button class="back-btn" onclick="goHome()">←</button>
+    <div class="create-title" id="create-screen-title">루틴 만들기</div>
+  </div>
+  <div class="create-body">
+    <div class="field-group">
+      <label class="field-label">루틴 이름</label>
+      <input type="text" class="field-input" id="routine-name-input" placeholder="예: 퇴근 후 홈트 루틴">
+    </div>
+    <div class="field-group">
+      <label class="field-label" style="margin-bottom:10px;">운동 목록</label>
+      <div class="exercises-list" id="exercises-list"></div>
+      <button class="add-exercise-btn" onclick="addExercise()">+ 운동 추가</button>
+    </div>
+    <button class="save-routine-btn" onclick="saveRoutine()">💾 루틴 저장</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════
+     HISTORY SCREEN
+═══════════════════════════════ -->
+<div id="screen-history" class="screen">
+  <div class="create-header">
+    <button class="back-btn" onclick="goHome()">←</button>
+    <div class="create-title">운동 기록</div>
+  </div>
+  <div style="padding:20px;" id="history-body"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══════════════════════ DATA ═══════════════════════ */
+const SAMPLE_ROUTINES = [
+  {
+    id: 'sample-1', name: '홈트 기본 루틴', isSample: true,
+    exercises: [
+      { name: '스쿼트', duration: 30, sets: 3, rest: 20 },
+      { name: '푸시업', duration: 30, sets: 3, rest: 20 },
+      { name: '플랭크', duration: 30, sets: 2, rest: 15 },
+    ]
+  },
+  {
+    id: 'sample-2', name: '타바타 인터벌', isSample: true,
+    exercises: [
+      { name: '버피', duration: 20, sets: 4, rest: 10 },
+      { name: '마운틴클라이머', duration: 20, sets: 4, rest: 10 },
+      { name: '점프스쿼트', duration: 20, sets: 4, rest: 10 },
+    ]
+  },
+  {
+    id: 'sample-3', name: '아침 스트레칭', isSample: true,
+    exercises: [
+      { name: '목 스트레칭', duration: 30, sets: 1, rest: 10 },
+      { name: '어깨 돌리기', duration: 30, sets: 2, rest: 10 },
+      { name: '허리 비틀기', duration: 30, sets: 2, rest: 10 },
+      { name: '햄스트링 스트레칭', duration: 40, sets: 2, rest: 15 },
+    ]
+  },
+  {
+    id: 'sample-4', name: '복근 루틴', isSample: true,
+    exercises: [
+      { name: '크런치', duration: 30, sets: 3, rest: 20 },
+      { name: '레그레이즈', duration: 30, sets: 3, rest: 20 },
+      { name: '바이시클 크런치', duration: 30, sets: 2, rest: 15 },
+    ]
+  },
+  {
+    id: 'sample-5', name: '전신 맨몸운동', isSample: true,
+    exercises: [
+      { name: '점핑잭', duration: 30, sets: 2, rest: 15 },
+      { name: '런지', duration: 30, sets: 3, rest: 20 },
+      { name: '팔굽혀펴기', duration: 30, sets: 3, rest: 20 },
+      { name: '플랭크', duration: 30, sets: 3, rest: 20 },
+    ]
+  },
+];
+
+/* LocalStorage helpers */
+function loadRoutines() {
+  try { return JSON.parse(localStorage.getItem('fitflow_routines') || '[]'); } catch { return []; }
+}
+function saveRoutines(r) { localStorage.setItem('fitflow_routines', JSON.stringify(r)); }
+function loadLogs() {
+  try { return JSON.parse(localStorage.getItem('fitflow_logs') || '[]'); } catch { return []; }
+}
+function saveLogs(l) { localStorage.setItem('fitflow_logs', JSON.stringify(l)); }
+function loadGoal() { return parseInt(localStorage.getItem('fitflow_goal') || '3'); }
+
+/* ═══════════════════════ STATE ═══════════════════════ */
+let currentRoutineId = null;
+let editingRoutineId = null;
+let timerInterval = null;
+let timerPaused = false;
+let wakeLock = null;
+let timerState = {
+  routine: null,
+  steps: [],       // flat list of {type:'exercise'|'rest', name, duration, stepIdx, setNum, totalSets}
+  currentStep: 0,
+  remaining: 0,
+  startTime: null,
+  totalDuration: 0,
+};
+
+/* ═══════════════════════ NAVIGATION ═══════════════════════ */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById('fab-btn').style.display = (id === 'screen-home') ? 'flex' : 'none';
+}
+
+function goHome() {
+  stopTimer();
+  releaseWakeLock();
+  showScreen('screen-home');
+  renderHome();
+}
+
+/* ═══════════════════════ GREETING ═══════════════════════ */
+function setGreeting() {
+  const h = new Date().getHours();
+  let g = '안녕하세요! 👋';
+  let t = '오늘도 운동할 준비됐나요?';
+  if (h >= 5 && h < 12) { g = '좋은 아침이에요! ☀️'; t = '상쾌한 아침 운동 시작해볼까요?'; }
+  else if (h >= 12 && h < 17) { g = '활기찬 오후예요! 🌤'; t = '잠깐 몸을 풀어볼까요?'; }
+  else if (h >= 17 && h < 21) { g = '퇴근 후 홈트! 💪'; t = '오늘의 루틴을 완료해봐요'; }
+  else { g = '늦은 시간에도 파이팅! 🌙'; t = '가벼운 운동으로 마무리해요'; }
+  document.getElementById('greeting-text').textContent = g;
+  document.getElementById('hero-title-text').textContent = t;
+}
+
+/* ═══════════════════════ HOME RENDER ═══════════════════════ */
+function renderHome() {
+  setGreeting();
+  renderAchievement();
+  renderWeekDots();
+  renderRoutines();
+}
+
+function getTodayLogs() {
+  const today = new Date().toDateString();
+  return loadLogs().filter(l => new Date(l.date).toDateString() === today);
+}
+
+function renderAchievement() {
+  const done = getTodayLogs().length;
+  const goal = loadGoal();
+  const pct = Math.min(done / goal, 1);
+  const circ = 213.6;
+  document.getElementById('home-done-count').textContent = done;
+  document.getElementById('home-goal-display').textContent = `${done} / ${goal}`;
+  document.getElementById('home-ring').style.strokeDashoffset = circ * (1 - pct);
+}
+
+function renderWeekDots() {
+  const logs = loadLogs();
+  const days = ['일','월','화','수','목','금','토'];
+  const today = new Date();
+  const todayDay = today.getDay();
+  const container = document.getElementById('week-dots-container');
+  container.innerHTML = '';
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(today);
+    d.setDate(today.getDate() - todayDay + i);
+    const hasLog = logs.some(l => new Date(l.date).toDateString() === d.toDateString());
+    const isToday = d.toDateString() === today.toDateString();
+    const wrap = document.createElement('div');
+    wrap.className = 'week-dot-wrap';
+    const dot = document.createElement('div');
+    dot.className = 'week-dot' + (hasLog ? ' done' : '') + (isToday ? ' today' : '');
+    dot.textContent = hasLog ? '✓' : '';
+    const label = document.createElement('div');
+    label.className = 'week-dot-day';
+    label.textContent = days[d.getDay()];
+    wrap.appendChild(dot);
+    wrap.appendChild(label);
+    container.appendChild(wrap);
+  }
+}
+
+function calcRoutineTime(r) {
+  let t = 0;
+  r.exercises.forEach(e => { t += (e.duration * e.sets) + (e.rest * (e.sets - 1)); });
+  return Math.ceil(t / 60);
+}
+
+function renderRoutines() {
+  const routines = loadRoutines();
+  const container = document.getElementById('routines-container');
+  if (routines.length === 0) {
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">🏋️</div>
+        <div class="empty-title">아직 루틴이 없어요</div>
+        <div class="empty-desc">+ 버튼을 눌러 나만의 루틴을 만들거나<br>샘플 루틴으로 시작해볼까요?</div>
+      </div>`;
+    return;
+  }
+  container.innerHTML = routines.map((r, idx) => routineCardHTML(r, idx, false)).join('');
+}
+
+function showSampleRoutines() {
+  document.getElementById('sample-section').style.display = 'block';
+  const c = document.getElementById('sample-routines-container');
+  c.innerHTML = SAMPLE_ROUTINES.map((r, idx) => routineCardHTML(r, idx, true)).join('');
+  document.getElementById('sample-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function hideSampleRoutines() {
+  document.getElementById('sample-section').style.display = 'none';
+}
+
+function routineCardHTML(r, idx, isSample) {
+  const mins = calcRoutineTime(r);
+  const totalSets = r.exercises.reduce((a, e) => a + e.sets, 0);
+  const pills = r.exercises.slice(0, 3).map(e =>
+    `<span class="exercise-pill">${e.name}</span>`
+  ).join('') + (r.exercises.length > 3 ? `<span class="exercise-pill">+${r.exercises.length - 3}개</span>` : '');
+  const badgeClass = isSample ? 'routine-badge sample' : 'routine-badge';
+  const badgeText = isSample ? '샘플' : '내 루틴';
+  const editHtml = !isSample ? `<button class="edit-btn" onclick="editRoutine('${r.id}')">편집</button>` : '';
+
+  return `
+    <div class="routine-card" style="animation-delay:${idx * 0.05}s">
+      <div class="routine-card-top">
+        <div class="routine-name">${r.name}</div>
+        <span class="${badgeClass}">${badgeText}</span>
+      </div>
+      <div class="routine-meta">
+        <span>⏱ ${mins}분</span>
+        <span>💪 ${r.exercises.length}동작</span>
+        <span>🔁 ${totalSets}세트</span>
+      </div>
+      <div class="routine-exercises">${pills}</div>
+      <div class="routine-card-footer">
+        ${editHtml}
+        <button class="start-btn" onclick="startTimer('${r.id}', ${isSample})">▶ 시작</button>
+      </div>
+    </div>`;
+}
+
+/* ═══════════════════════ TIMER ═══════════════════════ */
+function buildSteps(routine) {
+  const steps = [];
+  let totalDuration = 0;
+  routine.exercises.forEach((ex, exIdx) => {
+    for (let s = 1; s <= ex.sets; s++) {
+      steps.push({ type: 'exercise', name: ex.name, duration: ex.duration, setNum: s, totalSets: ex.sets, exIdx });
+      totalDuration += ex.duration;
+      if (s < ex.sets) {
+        steps.push({ type: 'rest', name: `${ex.name} 휴식`, duration: ex.rest, setNum: s, totalSets: ex.sets, exIdx });
+        totalDuration += ex.rest;
+      }
+    }
+    if (exIdx < routine.exercises.length - 1 && ex.rest > 0) {
+      steps.push({ type: 'rest', name: '다음 운동 준비', duration: ex.rest, setNum: 0, totalSets: 0, exIdx });
+      totalDuration += ex.rest;
+    }
+  });
+  return { steps, totalDuration };
+}
+
+function startTimer(routineId, isSample) {
+  currentRoutineId = routineId;
+  const all = isSample ? SAMPLE_ROUTINES : loadRoutines();
+  const routine = all.find(r => r.id === routineId);
+  if (!routine) return;
+
+  const { steps, totalDuration } = buildSteps(routine);
+  timerState = { routine, steps, currentStep: 0, remaining: steps[0].duration, startTime: Date.now(), totalDuration };
+
+  showScreen('screen-timer');
+  document.getElementById('screen-timer').classList.remove('rest-mode');
+  document.getElementById('timer-routine-name').textContent = routine.name;
+  document.getElementById('timer-total-time').textContent = `총 ${Math.ceil(totalDuration / 60)}분`;
+
+  timerPaused = false;
+  updateTimerUI();
+  runTimer();
+  requestWakeLock();
+}
+
+function updateTimerUI() {
+  const { steps, currentStep, remaining, totalDuration } = timerState;
+  const step = steps[currentStep];
+  if (!step) return;
+
+  const isRest = step.type === 'rest';
+  const screen = document.getElementById('screen-timer');
+  screen.classList.toggle('rest-mode', isRest);
+
+  document.getElementById('timer-phase').textContent = isRest ? '휴식' : '운동';
+  document.getElementById('timer-exercise-name').textContent = step.name;
+  document.getElementById('timer-seconds').textContent = String(remaining).padStart(2, '0');
+
+  /* big ring */
+  const circ = 603;
+  const pct = remaining / step.duration;
+  const ring = document.getElementById('big-ring');
+  ring.style.strokeDashoffset = circ * (1 - pct);
+  ring.classList.toggle('rest', isRest);
+
+  /* progress bar */
+  const stepsDone = currentStep / steps.length;
+  document.getElementById('timer-progress-fill').style.width = (stepsDone * 100) + '%';
+  document.getElementById('timer-step-label').textContent = `${currentStep + 1} / ${steps.length} 단계`;
+
+  /* set dots — show only for exercise steps */
+  const dotsEl = document.getElementById('timer-set-dots');
+  if (!isRest && step.totalSets > 1) {
+    dotsEl.innerHTML = Array.from({ length: step.totalSets }, (_, i) => {
+      let cls = 'set-dot';
+      if (i < step.setNum - 1) cls += ' done';
+      else if (i === step.setNum - 1) cls += ' current';
+      return `<div class="${cls}"></div>`;
+    }).join('');
+  } else {
+    dotsEl.innerHTML = '';
+  }
+
+  /* next preview */
+  const nextStep = steps[currentStep + 1];
+  document.getElementById('next-preview').style.display = nextStep ? 'flex' : 'none';
+  if (nextStep) {
+    document.getElementById('next-name').textContent = nextStep.type === 'rest'
+      ? `🌬 휴식 ${nextStep.duration}초`
+      : `💪 ${nextStep.name} ${nextStep.setNum}/${nextStep.totalSets}세트`;
+  }
+}
+
+function runTimer() {
+  if (timerInterval) clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    if (timerPaused) return;
+    timerState.remaining--;
+    updateTimerUI();
+    if (timerState.remaining <= 0) {
+      advanceStep();
+    }
+  }, 1000);
+}
+
+function advanceStep() {
+  timerState.currentStep++;
+  if (timerState.currentStep >= timerState.steps.length) {
+    completeWorkout();
+    return;
+  }
+  timerState.remaining = timerState.steps[timerState.currentStep].duration;
+  updateTimerUI();
+}
+
+function stopTimer() {
+  if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+}
+
+function completeWorkout() {
+  stopTimer();
+  releaseWakeLock();
+
+  /* log */
+  const logs = loadLogs();
+  logs.push({ id: Date.now(), date: new Date().toISOString(), routineId: currentRoutineId, routineName: timerState.routine.name, duration: timerState.totalDuration });
+  saveLogs(logs);
+
+  /* stats */
+  const mins = Math.ceil(timerState.totalDuration / 60);
+  const exCount = timerState.routine.exercises.length;
+  const sets = timerState.routine.exercises.reduce((a, e) => a + e.sets, 0);
+  document.getElementById('stat-time').textContent = `${mins}분`;
+  document.getElementById('stat-exercises').textContent = `${exCount}개`;
+  document.getElementById('stat-sets').textContent = `${sets}세트`;
+  document.getElementById('complete-subtitle').textContent = `${timerState.routine.name} 완료! 오늘도 잘 했어요 💪`;
+
+  /* achieve */
+  const done = loadLogs().filter(l => new Date(l.date).toDateString() === new Date().toDateString()).length;
+  const goal = loadGoal();
+  const pct = Math.min(done / goal, 1) * 100;
+  document.getElementById('achieve-title').textContent = `오늘 달성도 ${done}/${goal}회`;
+  document.getElementById('complete-achieve-fill').style.width = '0%';
+
+  document.getElementById('replay-btn').onclick = () => startTimer(currentRoutineId, SAMPLE_ROUTINES.some(r => r.id === currentRoutineId));
+
+  showScreen('screen-complete');
+  setTimeout(() => {
+    document.getElementById('complete-achieve-fill').style.width = pct + '%';
+  }, 400);
+}
+
+/* controls */
+document.getElementById('timer-playpause-btn').addEventListener('click', () => {
+  timerPaused = !timerPaused;
+  document.getElementById('timer-playpause-btn').textContent = timerPaused ? '▶' : '⏸';
+});
+document.getElementById('timer-next-btn').addEventListener('click', () => {
+  timerState.remaining = 0;
+  advanceStep();
+});
+document.getElementById('timer-prev-btn').addEventListener('click', () => {
+  if (timerState.currentStep > 0) {
+    timerState.currentStep--;
+    timerState.remaining = timerState.steps[timerState.currentStep].duration;
+    updateTimerUI();
+  }
+});
+
+/* ═══════════════════════ WAKE LOCK ═══════════════════════ */
+async function requestWakeLock() {
+  try {
+    if ('wakeLock' in navigator) { wakeLock = await navigator.wakeLock.request('screen'); }
+  } catch(e) {}
+}
+function releaseWakeLock() {
+  if (wakeLock) { wakeLock.release(); wakeLock = null; }
+}
+
+/* ═══════════════════════ CREATE / EDIT ═══════════════════════ */
+document.getElementById('fab-btn').addEventListener('click', () => {
+  editingRoutineId = null;
+  document.getElementById('create-screen-title').textContent = '루틴 만들기';
+  document.getElementById('routine-name-input').value = '';
+  document.getElementById('exercises-list').innerHTML = '';
+  addExercise();
+  addExercise();
+  showScreen('screen-create');
+});
+
+function editRoutine(id) {
+  const routines = loadRoutines();
+  const r = routines.find(x => x.id === id);
+  if (!r) return;
+  editingRoutineId = id;
+  document.getElementById('create-screen-title').textContent = '루틴 편집';
+  document.getElementById('routine-name-input').value = r.name;
+  document.getElementById('exercises-list').innerHTML = '';
+  r.exercises.forEach(e => addExercise(e));
+  showScreen('screen-create');
+}
+
+let exCounter = 0;
+function addExercise(data = null) {
+  exCounter++;
+  const list = document.getElementById('exercises-list');
+  const count = list.children.length + 1;
+  const item = document.createElement('div');
+  item.className = 'exercise-item';
+  item.dataset.id = exCounter;
+  item.innerHTML = `
+    <div class="exercise-item-header">
+      <div class="exercise-num">${count}</div>
+      <input type="text" class="exercise-name-input" placeholder="운동 이름 (예: 스쿼트)" value="${data ? data.name : ''}">
+      <button class="delete-exercise-btn" onclick="removeExercise(this)">✕</button>
+    </div>
+    <div class="exercise-params">
+      <div class="param-group">
+        <span class="param-label">시간(초)</span>
+        <input type="number" class="param-input" data-key="duration" value="${data ? data.duration : 30}" min="5" max="300">
+      </div>
+      <div class="param-group">
+        <span class="param-label">세트</span>
+        <input type="number" class="param-input" data-key="sets" value="${data ? data.sets : 3}" min="1" max="10">
+      </div>
+      <div class="param-group">
+        <span class="param-label">휴식(초)</span>
+        <input type="number" class="param-input" data-key="rest" value="${data ? data.rest : 20}" min="0" max="120">
+      </div>
+    </div>`;
+  list.appendChild(item);
+  reNumberExercises();
+}
+
+function removeExercise(btn) {
+  btn.closest('.exercise-item').remove();
+  reNumberExercises();
+}
+
+function reNumberExercises() {
+  document.querySelectorAll('.exercise-item .exercise-num').forEach((el, i) => {
+    el.textContent = i + 1;
+  });
+}
+
+function saveRoutine() {
+  const name = document.getElementById('routine-name-input').value.trim();
+  if (!name) { showToast('루틴 이름을 입력해주세요'); return; }
+  const items = document.querySelectorAll('.exercise-item');
+  if (!items.length) { showToast('운동을 1개 이상 추가해주세요'); return; }
+  const exercises = [];
+  let valid = true;
+  items.forEach(item => {
+    const eName = item.querySelector('.exercise-name-input').value.trim();
+    if (!eName) { valid = false; return; }
+    const dur = parseInt(item.querySelector('[data-key="duration"]').value) || 30;
+    const sets = parseInt(item.querySelector('[data-key="sets"]').value) || 3;
+    const rest = parseInt(item.querySelector('[data-key="rest"]').value) || 20;
+    exercises.push({ name: eName, duration: dur, sets, rest });
+  });
+  if (!valid) { showToast('운동 이름을 모두 입력해주세요'); return; }
+
+  const routines = loadRoutines();
+  if (editingRoutineId) {
+    const idx = routines.findIndex(r => r.id === editingRoutineId);
+    if (idx !== -1) routines[idx] = { ...routines[idx], name, exercises };
+  } else {
+    routines.push({ id: 'r_' + Date.now(), name, exercises });
+  }
+  saveRoutines(routines);
+  showToast(editingRoutineId ? '루틴이 수정되었어요 ✅' : '루틴이 저장되었어요 ✅');
+  setTimeout(goHome, 800);
+}
+
+/* ═══════════════════════ HISTORY ═══════════════════════ */
+document.getElementById('nav-profile-btn').addEventListener('click', () => {
+  renderHistory();
+  showScreen('screen-history');
+});
+
+function renderHistory() {
+  const logs = loadLogs().slice().reverse();
+  const body = document.getElementById('history-body');
+  if (!logs.length) {
+    body.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-title">기록이 없어요</div><div class="empty-desc">운동을 완료하면 여기에 기록돼요</div></div>`;
+    return;
+  }
+  body.innerHTML = logs.map(l => {
+    const d = new Date(l.date);
+    const mins = Math.ceil(l.duration / 60);
+    return `
+      <div class="routine-card" style="cursor:default;">
+        <div class="routine-card-top">
+          <div class="routine-name">${l.routineName}</div>
+          <span class="routine-badge" style="background:#f0f0f0;color:#888;">${mins}분</span>
+        </div>
+        <div class="routine-meta">
+          <span>📅 ${d.getMonth()+1}월 ${d.getDate()}일</span>
+          <span>🕐 ${d.getHours()}:${String(d.getMinutes()).padStart(2,'0')}</span>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+/* ═══════════════════════ TOAST ═══════════════════════ */
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ═══════════════════════ INIT ═══════════════════════ */
+renderHome();
+</script>
+</body>
+</html>
